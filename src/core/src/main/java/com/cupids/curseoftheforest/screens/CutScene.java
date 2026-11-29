@@ -140,9 +140,11 @@ public class CutScene extends ScreenAdapter {
     /** Draft story text for team review, returned as fresh arrays. */
     public static String[] intro() {
         return new String[] {
-            "Dayo: Tonight I will visit Luningning and tell her how I feel.",
-            "Lola Pacita: The forest tests more than bravery. Listen, be respectful, and keep your wits.",
-            "Dayo takes his guitar and follows the path into the forest."
+            "Narrator: A curse is withering the Narra Forest and threatening Dayo's home in San Nicolas.",
+            "Dayo: I want to save our home. I also want to see Luningning; her kindness has meant a lot to me.",
+            "Lola Pacita: Only Luningning can lift the curse. Pass the four trials, then offer her a harana. But she chooses whether to accept.",
+            "Dayo: I'll tell her how I feel honestly, and respect her answer.",
+            "Narrator: With his guitar in hand, Dayo begins his journey."
         };
     }
 

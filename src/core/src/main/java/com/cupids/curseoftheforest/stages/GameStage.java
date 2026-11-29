@@ -42,10 +42,11 @@ public abstract class GameStage extends ScreenAdapter {
     private static final String COIN_GLOW_SHEET = "images/animated/coin_spin_glow.png";
     private static final String COIN_SHEET = "images/coin-sheet.png";
     /**
-     * How much of the world the camera shows, compared with the window. At 0.5 the camera sees a
-     * 480 by 270 slice, so every tile and sprite is drawn exactly twice as big (crisp pixel art).
+     * How much of the world the camera shows, compared with the window. At 2/3 the camera sees a
+     * 640 by 360 slice, drawn 1.5 times as big in the 960 by 540 window and exactly 3 times as
+     * big in 1080p full screen, so the pixel art stays crisp there.
      */
-    public static final float CAMERA_ZOOM = 0.5f;
+    public static final float CAMERA_ZOOM = 2f / 3f;
 
     protected final ForestGame game;
     protected final String name;

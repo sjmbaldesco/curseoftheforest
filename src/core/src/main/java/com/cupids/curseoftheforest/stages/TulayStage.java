@@ -67,7 +67,7 @@ public class TulayStage extends GameStage {
             scene.setPortrait("Lola Pacita", DialogueBox.portraitFrom(
                     game.getAssetLoader().loadImage("images/lola-pacita.png"), 5));
         }
-        nuno = new Nuno(320, 256);
+        nuno = new Nuno(320, 64);
         Texture nunoSheet = game.getAssetLoader().loadImage("images/characters/nuno.png");
         nuno.setSpriteSheet(nunoSheet, 5);
         nunoPortrait = DialogueBox.portraitFrom(nunoSheet, 5);

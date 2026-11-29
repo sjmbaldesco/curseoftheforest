@@ -51,7 +51,7 @@ public class MangkukulamStage extends GameStage {
                 : new CutScene(CutScene.flashbackTwo(), game.getAssetLoader().loadImage("images/backgrounds/flashback-2.png"));
         if (scene != null) addStoryPortraits(scene);
         sceneIndex = retried ? 1 : 0;
-        witch = new Mangkukulam(480, 192);
+        witch = new Mangkukulam(480, 64);
         Texture witchSheet = game.getAssetLoader().loadImage("images/characters/mangkukulam.png");
         witch.setSpriteSheet(witchSheet, 5);
         witchPortrait = DialogueBox.portraitFrom(witchSheet, 5);

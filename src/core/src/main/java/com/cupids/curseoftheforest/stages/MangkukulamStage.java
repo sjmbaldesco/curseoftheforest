@@ -21,6 +21,7 @@ import com.cupids.curseoftheforest.screens.UiSkin;
 
 /** Potion duel against a witch who hides her choice, then the final story scenes. */
 public class MangkukulamStage extends GameStage {
+    private static final int CHALLENGE_SCENE = 4;
     private static final String[] POTION_NAMES = {"Stun", "Damage", "Heal"};
     private static final String[] BEATS = {"beats Damage", "beats Heal", "beats Stun"};
     private Mangkukulam witch;
@@ -65,11 +66,9 @@ public class MangkukulamStage extends GameStage {
         if (witch.getDuel() == null && witch.isNear(player)) {
             showPrompt("E", "Face her", witch.getX() + 32, witch.getY() + 64);
             if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-                witch.interact(player);
-                if (witch.getDuel() != null) {
-                    startHealth = witch.getDuel().getPlayerHealth();
-                    startPotions = witch.getDuel().getPlayerPotions().size();
-                }
+                scene = challengeScene();
+                sceneIndex = CHALLENGE_SCENE;
+                return;
             }
         }
         PotionDuel duel = witch.getDuel();
@@ -129,6 +128,10 @@ public class MangkukulamStage extends GameStage {
                 scene.dispose();
                 scene = null;
                 if (sceneIndex == 0) sceneIndex = 1;
+                else if (sceneIndex == CHALLENGE_SCENE) {
+                    sceneIndex = 1;
+                    startDuel();
+                }
                 else if (sceneIndex == 2) {
                     scene = new CutScene(CutScene.ending(), game.getAssetLoader().loadImage("images/backgrounds/ending.png"));
                     addStoryPortraits(scene);
@@ -148,6 +151,27 @@ public class MangkukulamStage extends GameStage {
                 game.getAssetLoader().loadImage("images/dayo.png"), 5));
         cutScene.setPortrait("Luningning", DialogueBox.portraitFrom(
                 game.getAssetLoader().loadImage("images/luningning.png"), 5));
+    }
+
+    private CutScene challengeScene() {
+        CutScene cutScene = new CutScene(new String[] {
+                "Dayo: I have to reach Luningning. My home needs her help, and I have something important to tell her.",
+                "Mangkukulam: If you want to go to Luningning, you must defeat me first!",
+                "Dayo: Then I accept your challenge. I won't let fear turn me back."
+        }, game.getAssetLoader().loadImage("images/backgrounds/mangkukulam.png"));
+        cutScene.setPortrait("Dayo", DialogueBox.portraitFrom(
+                game.getAssetLoader().loadImage("images/dayo.png"), 5));
+        cutScene.setPortrait("Mangkukulam", witchPortrait);
+        return cutScene;
+    }
+
+    private void startDuel() {
+        witch.interact(player);
+        PotionDuel duel = witch.getDuel();
+        if (duel != null) {
+            startHealth = duel.getPlayerHealth();
+            startPotions = duel.getPlayerPotions().size();
+        }
     }
 
     /** Sets the goal line while the duel runs and after it ends. */

@@ -184,7 +184,7 @@ public class MangkukulamStage extends GameStage {
     }
 
     /**
-     * The duel screen (mockup 09), under the HUD: both health panels, the round, the last
+     * The duel screen, under the HUD: both health panels, the round, the last
      * round's result and one card per potion kind. Cards for kinds Dayo has run out of are dimmed.
      */
     @Override

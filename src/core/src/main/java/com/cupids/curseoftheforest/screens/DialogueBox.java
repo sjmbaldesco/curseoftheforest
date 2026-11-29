@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * The talking box at the top of the screen: a portrait, the speaker's name and text that types
- * itself out. It replaces the old hint text that sat on top of the platforms.
+ * itself out.
  *
  * <p>Two kinds of use:
  * <ul>
@@ -28,7 +28,7 @@ public class DialogueBox {
     /** How fast the text types out, in characters per second. */
     static final float CHARS_PER_SECOND = 40f;
 
-    // Layout from the UI spec (mockups 01 and 10), in window pixels from the top-left: under the
+    // Layout in window pixels from the top-left: under the
     // HUD bar, above where Dayo walks.
     static final float BOX_X = 16f;
     static final float BOX_TOP = 84f;

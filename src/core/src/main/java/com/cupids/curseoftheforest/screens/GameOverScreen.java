@@ -9,7 +9,7 @@ import com.badlogic.gdx.utils.ScreenUtils;
 import com.cupids.curseoftheforest.ForestGame;
 import com.cupids.curseoftheforest.stages.GameStage;
 
-/** Shown when a stage is lost. Retry restarts that stage from its checkpoint (mockup 07). */
+/** Shown when a stage is lost. Retry restarts that stage from its checkpoint. */
 public class GameOverScreen extends ScreenAdapter {
     private final ForestGame game;
     private Texture backdrop;

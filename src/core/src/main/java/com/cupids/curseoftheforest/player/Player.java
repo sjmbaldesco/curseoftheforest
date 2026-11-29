@@ -139,7 +139,7 @@ public class Player {
             return;
         }
         if (frameCount == 1) {
-            // A single still image is stretched over the collision box (old placeholder art).
+            // A single still image is stretched over the collision box.
             float drawX = facingRight ? x : x + WIDTH;
             float drawWidth = facingRight ? WIDTH : -WIDTH;
             batch.draw(sprite, drawX, y, drawWidth, HEIGHT);

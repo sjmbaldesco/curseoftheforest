@@ -178,7 +178,7 @@ Screenshots of the introduction, Stages 2 and 3 and the ending will be added wit
 
 ## AI use
 
-The instructor allows AI tools for this project. The team used Claude (Anthropic) and Codex (OpenAI) to help write, review and explain code; the baseline and Stage 3 were built with Claude's help. Every member is responsible for understanding and being able to explain the code in their part.
+The instructor allows AI tools for this project. The team used AI coding assistants to help write, review and explain code. Every member is responsible for understanding and being able to explain the code in their part.
 
 ## Contributors
 

@@ -16,8 +16,8 @@ import com.cupids.curseoftheforest.ForestGame;
  * layer (leaves in front of Dayo) moves faster than the ground. The speeds are fractions of the
  * ground's speed. Each layer is an image that repeats sideways; a missing image is skipped.
  *
- * <p>Each art set is a folder name such as "stage3-gubat". The richer Blender layers in
- * {@code images/parallax-v2/} are used first; any layer missing there falls back to the older
+ * <p>Each art set is a folder name such as "stage3-gubat". The richer layers in
+ * {@code images/parallax-v2/} are used first; any layer missing there falls back to the original
  * {@code images/parallax/} art. A set may also have a fog band ({@code images/animated/fog/}) that
  * drifts slowly over the near layer.
  *
@@ -80,7 +80,7 @@ public class ParallaxBackground {
         };
     }
 
-    /** The path a layer loads from: the v2 art if it exists, else the older art. */
+    /** The path a layer loads from: the v2 art if it exists, else the original art. */
     static String layerPath(String set, String file, java.util.function.Predicate<String> exists) {
         String v2 = V2_FOLDER + set + "/" + file;
         return exists.test(v2) ? v2 : V1_FOLDER + set + "/" + file;

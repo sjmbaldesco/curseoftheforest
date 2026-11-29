@@ -12,7 +12,7 @@ import java.util.Deque;
  * covering the level. Losses use the red warning frame.
  */
 public class Toast {
-    /** Fade in 0.2 s, hold 2 s, fade out 0.5 s (UI spec). */
+    /** Fade in 0.2 s, hold 2 s, fade out 0.5 s. */
     private static final float FADE_IN_SECONDS = 0.2f;
     private static final float FADE_SECONDS = 0.5f;
     /** Seconds a notice stays on screen, including its fades. */

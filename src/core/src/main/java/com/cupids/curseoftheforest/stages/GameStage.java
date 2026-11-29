@@ -38,7 +38,7 @@ public abstract class GameStage extends ScreenAdapter {
     private static final float MAX_DELTA = 1 / 30f;
     /** How far below the map the player can fall before the stage counts as failed. */
     private static final float FALL_LIMIT = -64f;
-    /** The glowing Blender coin, then the older plain spin; the still coin if both are missing. */
+    /** The glowing coin, then the plain spin; the still coin if both are missing. */
     private static final String COIN_GLOW_SHEET = "images/animated/coin_spin_glow.png";
     private static final String COIN_SHEET = "images/coin-sheet.png";
     /**
@@ -411,7 +411,7 @@ public abstract class GameStage extends ScreenAdapter {
             camera.project(promptSpot, 0, 0, ForestGame.WORLD_WIDTH, ForestGame.WORLD_HEIGHT);
             KeyPrompt.draw(batch, font, promptKey, promptAction, promptSpot.x, promptSpot.y + 6);
         }
-        // Under the HUD bar, or under the talking box while it is up (UI spec: y 70 or 232 from the top).
+        // Under the HUD bar, or under the talking box while it is up (y 70 or 232 from the top).
         toast.render(batch, font, dialogue.isOpen() ? dialogue.bottomY() - 12 : ForestGame.WORLD_HEIGHT - 70);
         dialogue.render(batch, font);
         batch.end();

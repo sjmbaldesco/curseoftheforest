@@ -78,7 +78,7 @@ public class CutScene extends ScreenAdapter {
         if (background != null) batch.draw(background, 0, 0, 960, 540);
         String line = getCurrentLine();
         drawCharacters(batch, speakerFor(line));
-        // Caption in the talk-box frame along the bottom (mockup 11).
+        // Caption in the talk-box frame along the bottom.
         UiSkin.frame(batch, UiSkin.Frame.TALKBOX, 40, 32, 880, 116);
         UiSkin.frame(batch, UiSkin.Frame.PANEL, 758, 494, 184, 30);
         Theme.textCentred(batch, Theme.Size.SMALL, "[ESC] Skip", 850, 514, Theme.GOLD);

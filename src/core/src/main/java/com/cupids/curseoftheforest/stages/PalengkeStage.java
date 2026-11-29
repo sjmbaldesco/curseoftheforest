@@ -13,6 +13,7 @@ import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.math.MathUtils;
 import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.math.Rectangle;
+import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.cupids.curseoftheforest.ForestGame;
 import com.cupids.curseoftheforest.creatures.DuwendeTonyo;
@@ -26,6 +27,7 @@ import com.cupids.curseoftheforest.player.Player;
 import com.cupids.curseoftheforest.screens.DialogueBox;
 import com.cupids.curseoftheforest.screens.Hud;
 import com.cupids.curseoftheforest.screens.KeyPrompt;
+import com.cupids.curseoftheforest.screens.MenuText;
 import com.cupids.curseoftheforest.screens.UiSkin;
 import com.cupids.curseoftheforest.screens.Theme;
 import java.util.ArrayList;
@@ -43,6 +45,16 @@ public class PalengkeStage extends GameStage {
     static final int ROSARY_PROTECTION = 2;
     private static final float CATCH_COOLDOWN = 1.5f;
     private static final float HURRY_SECONDS = 30f;
+    private static final float SHOP_TRANSITION_SECONDS = 0.35f;
+    private static final float CUTSCENE_CHARS_PER_SECOND = 40f;
+    private static final String[] RETURN_DIALOGUE = {
+            "Dayo: I made it back, Tonyo. I brought some coins from the cave.",
+            "Duwende Tonyo: Ha! You came back with all your fingers. Let's see those coins."
+    };
+    private static final String[] EXIT_DIALOGUE = {
+            "Dayo: Thank you, Tonyo. I'm ready to face the forest.",
+            "Duwende Tonyo: The forest ahead plays tricks on the mind. Don't trust the path you walk twice."
+    };
     private static final int[] SHOP_KEYS = {
             Input.Keys.NUM_1, Input.Keys.NUM_2, Input.Keys.NUM_3, Input.Keys.NUM_4, Input.Keys.NUM_5
     };
@@ -54,6 +66,10 @@ public class PalengkeStage extends GameStage {
     private final List<Wakwak> swarm = new ArrayList<>();
     private final List<Torch> torches = new ArrayList<>();
     private DuwendeTonyo tonyo;
+    private Texture dayoSheet;
+    private Texture tonyoSheet;
+    private Texture returnBackground;
+    private TextureRegion dayoPortrait;
     private TextureRegion tonyoPortrait;
     private Rectangle caveMouth;
     private boolean talkedToTonyo;
@@ -62,12 +78,30 @@ public class PalengkeStage extends GameStage {
     private float catchCooldown;
     private boolean reachedShop;
     private boolean leavingShop;
+    private ShopTransition shopTransition = ShopTransition.NONE;
+    private float shopTransitionTime;
+    private boolean conversationCutSceneActive;
+    private String[] cutSceneLines;
+    private Runnable cutSceneFinished;
+    private int cutSceneLineIndex;
+    private float cutSceneCharsShown;
+    private float cutSceneBlink;
+    private final Color shopFade = new Color(0f, 0f, 0f, 1f);
     private String shopMessage;
     private Texture glow;
     private float flicker;
     /** Burning-torch frames and the dead torch; null keeps the torch drawn in code. */
     private Animation<TextureRegion> torchLit;
     private TextureRegion torchUnlit;
+
+    private enum ShopTransition {
+        NONE,
+        FADE_OUT_TO_STALL,
+        FADE_IN_AT_STALL,
+        FADE_OUT_TO_EXIT_CUTSCENE,
+        FADE_OUT_CUTSCENE,
+        FADE_IN_TO_SHOP
+    }
 
     public PalengkeStage(ForestGame game) {
         super(game, "Stage 2: Ang Palengke ng Duwende", "maps/palengke.tmx");
@@ -88,9 +122,12 @@ public class PalengkeStage extends GameStage {
             stall = new Rectangle(tileMap.getSpawn().x + 160, tileMap.getSpawn().y, 64, 64);
         }
         tonyo = new DuwendeTonyo(stall.x, stall.y);
-        Texture tonyoSheet = game.getAssetLoader().loadImage("images/duwende-tonyo.png");
+        tonyoSheet = game.getAssetLoader().loadImage("images/duwende-tonyo.png");
         tonyo.setSpriteSheet(tonyoSheet, 5);
         tonyoPortrait = DialogueBox.portraitFrom(tonyoSheet, 5);
+        dayoSheet = game.getAssetLoader().loadImage("images/dayo.png");
+        dayoPortrait = DialogueBox.portraitFrom(dayoSheet, 5);
+        returnBackground = game.getAssetLoader().loadImage("images/backgrounds/intro.png");
         caveMouth = tileMap.getMarker("cave");
         if (caveMouth != null && getParallax() != null) {
             // Past the cave mouth the forest backdrop gives way to rock walls and stalactites.
@@ -123,6 +160,14 @@ public class PalengkeStage extends GameStage {
         catchCooldown = 0f;
         reachedShop = false;
         leavingShop = false;
+        shopTransition = ShopTransition.NONE;
+        shopTransitionTime = 0f;
+        conversationCutSceneActive = false;
+        cutSceneLines = null;
+        cutSceneFinished = null;
+        cutSceneLineIndex = 0;
+        cutSceneCharsShown = 0f;
+        cutSceneBlink = 0f;
         shopMessage = "";
         setGoal(talkedToTonyo ? "Enter the Wakwak Cave" : "Cross the forest edge to Tonyo's stall");
     }
@@ -172,10 +217,9 @@ public class PalengkeStage extends GameStage {
             if (!reachedShop) {
                 reachedShop = true;
                 inCave = false;
-                player.setPosition(tonyo.getX() - Player.WIDTH - 24, tonyo.getY());
-                setGoal("Spend your cave coins at Tonyo's stall");
-                dialogue.say(tonyo.getName(), tonyoPortrait,
-                        "Ha! You came back with all your fingers. Let's see those coins.");
+                setGoal("Return to Tonyo's stall");
+                shopTransition = ShopTransition.FADE_OUT_TO_STALL;
+                shopTransitionTime = 0f;
             }
         }
     }
@@ -193,7 +237,9 @@ public class PalengkeStage extends GameStage {
     @Override
     protected void handleInput() {
         if (reachedShop) {
-            if (!leavingShop && !dialogue.isBlocking()) handleShopInput();
+            if (shopTransition == ShopTransition.NONE && !leavingShop && !dialogue.isBlocking()) {
+                handleShopInput();
+            }
             return;
         }
         if (talkedToTonyo) {
@@ -229,9 +275,8 @@ public class PalengkeStage extends GameStage {
     private void handleShopInput() {
         if (Gdx.input.isKeyJustPressed(Input.Keys.ENTER)) {
             leavingShop = true;
-            dialogue.say(tonyo.getName(), tonyoPortrait,
-                    "The forest ahead plays tricks on the mind. Don't trust the path you walk twice.");
-            dialogue.setOnClose(() -> completed = true);
+            shopTransition = ShopTransition.FADE_OUT_TO_EXIT_CUTSCENE;
+            shopTransitionTime = 0f;
             return;
         }
 
@@ -284,21 +329,195 @@ public class PalengkeStage extends GameStage {
 
     @Override
     public void render(float delta) {
+        if (conversationCutSceneActive) {
+            renderConversationCutScene(delta);
+            return;
+        }
+
+        if (reachedShop && !dialogue.isBlocking() && !leavingShop
+                && shopTransition == ShopTransition.FADE_OUT_TO_STALL) {
+            shopTransitionTime = Math.min(SHOP_TRANSITION_SECONDS, shopTransitionTime + delta);
+            super.render(0f);
+            if (shopTransitionTime >= SHOP_TRANSITION_SECONDS) {
+                switch (shopTransition) {
+                    case FADE_OUT_TO_STALL -> {
+                        player.setPosition(tonyo.getX() - Player.WIDTH - 24, tonyo.getY());
+                        setGoal("Talk to Tonyo about your cave coins");
+                        shopTransition = ShopTransition.FADE_IN_AT_STALL;
+                        shopTransitionTime = 0f;
+                        startConversationCutScene(RETURN_DIALOGUE, () -> {
+                            shopTransition = ShopTransition.FADE_IN_TO_SHOP;
+                            shopTransitionTime = 0f;
+                        });
+                    }
+                    default -> { }
+                }
+            }
+            return;
+        }
+
+        if (reachedShop && leavingShop && shopTransition == ShopTransition.FADE_OUT_TO_EXIT_CUTSCENE) {
+            shopTransitionTime = Math.min(SHOP_TRANSITION_SECONDS, shopTransitionTime + delta);
+            drawShop();
+            drawShopFade();
+            if (shopTransitionTime >= SHOP_TRANSITION_SECONDS) {
+                shopTransition = ShopTransition.FADE_IN_AT_STALL;
+                shopTransitionTime = 0f;
+                startConversationCutScene(EXIT_DIALOGUE, () -> completed = true);
+            }
+            return;
+        }
+
         if (reachedShop && !dialogue.isBlocking() && !leavingShop) {
             if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
                 game.toMainMenu();
                 return;
             }
-            handleShopInput();
+            if (shopTransition == ShopTransition.NONE) {
+                handleShopInput();
+            }
             if (isComplete()) {
                 game.onStageComplete(this);
                 return;
             }
+            if (shopTransition == ShopTransition.FADE_IN_TO_SHOP) {
+                shopTransitionTime = Math.min(SHOP_TRANSITION_SECONDS, shopTransitionTime + delta);
+            }
             drawShop();
+            drawShopFade();
+            if (shopTransition == ShopTransition.FADE_IN_TO_SHOP
+                    && shopTransitionTime >= SHOP_TRANSITION_SECONDS) {
+                shopTransition = ShopTransition.NONE;
+                shopTransitionTime = 0f;
+            }
             return;
         }
 
         super.render(delta);
+    }
+
+    private void startConversationCutScene(String[] lines, Runnable onFinished) {
+        cutSceneLines = lines;
+        cutSceneFinished = onFinished;
+        cutSceneLineIndex = 0;
+        cutSceneCharsShown = 0f;
+        cutSceneBlink = 0f;
+        conversationCutSceneActive = true;
+    }
+
+    private void renderConversationCutScene(float delta) {
+        if (shopTransition == ShopTransition.FADE_IN_AT_STALL) {
+            shopTransitionTime = Math.min(SHOP_TRANSITION_SECONDS, shopTransitionTime + delta);
+            drawConversationCutScene();
+            drawReturnCutSceneFade(1f - shopTransitionTime / SHOP_TRANSITION_SECONDS);
+            if (shopTransitionTime >= SHOP_TRANSITION_SECONDS) {
+                shopTransition = ShopTransition.NONE;
+                shopTransitionTime = 0f;
+            }
+            return;
+        }
+
+        if (shopTransition == ShopTransition.FADE_OUT_CUTSCENE) {
+            shopTransitionTime = Math.min(SHOP_TRANSITION_SECONDS, shopTransitionTime + delta);
+            drawConversationCutScene();
+            drawReturnCutSceneFade(shopTransitionTime / SHOP_TRANSITION_SECONDS);
+            if (shopTransitionTime >= SHOP_TRANSITION_SECONDS) {
+                conversationCutSceneActive = false;
+                shopTransition = ShopTransition.NONE;
+                shopTransitionTime = 0f;
+                Runnable finished = cutSceneFinished;
+                cutSceneFinished = null;
+                if (finished != null) finished.run();
+            }
+            return;
+        }
+
+        cutSceneBlink = (cutSceneBlink + delta) % 1000f;
+        String line = cutSceneLines[cutSceneLineIndex];
+        cutSceneCharsShown = Math.min(line.length(), cutSceneCharsShown + CUTSCENE_CHARS_PER_SECOND * delta);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) {
+            finishConversationCutScene();
+        } else if (Gdx.input.isKeyJustPressed(Input.Keys.E)
+                || Gdx.input.isKeyJustPressed(Input.Keys.ENTER)
+                || Gdx.input.isKeyJustPressed(Input.Keys.SPACE)) {
+            if (cutSceneCharsShown < line.length()) {
+                cutSceneCharsShown = line.length();
+            } else if (cutSceneLineIndex + 1 < cutSceneLines.length) {
+                cutSceneLineIndex++;
+                cutSceneCharsShown = 0f;
+            } else {
+                finishConversationCutScene();
+            }
+        }
+        drawConversationCutScene();
+    }
+
+    private void finishConversationCutScene() {
+        shopTransition = ShopTransition.FADE_OUT_CUTSCENE;
+        shopTransitionTime = 0f;
+    }
+
+    /** Cinematic conversation: both characters stay in place while the speaker changes. */
+    private void drawConversationCutScene() {
+        ScreenUtils.clear(Theme.NIGHT);
+        SpriteBatch batch = game.getBatch();
+        MenuText.begin(batch);
+        batch.draw(returnBackground, 0, 0, ForestGame.WORLD_WIDTH, ForestGame.WORLD_HEIGHT);
+        batch.draw(dayoSheet, 0, 32, 320, 320, 0, 0, 64, 64, true, false);
+        batch.draw(tonyoSheet, 640, 32, 320, 320, 0, 0, 64, 64, false, false);
+
+        UiSkin.frame(batch, UiSkin.Frame.TALKBOX, 40, 32, 880, 116);
+        UiSkin.frame(batch, UiSkin.Frame.PANEL, 758, 494, 184, 30);
+        Theme.textCentred(batch, Theme.Size.SMALL, "[ESC] Skip", 850, 514, Theme.GOLD);
+
+        String line = cutSceneLines[cutSceneLineIndex];
+        String speaker = line.substring(0, line.indexOf(':')).trim();
+        TextureRegion portrait = speaker.equals("Dayo") ? dayoPortrait : tonyoPortrait;
+        UiSkin.frame(batch, UiSkin.Frame.PORTRAIT, 52, 50, 80, 80);
+        batch.draw(portrait, 60, 58, 64, 64);
+        String visibleText = line.substring(0, Math.min(line.length(), (int) cutSceneCharsShown));
+        BitmapFont font = Theme.font(Theme.Size.TALK);
+        font.setColor(Theme.PAPER);
+        font.draw(batch, visibleText, 152, 130, 736, Align.left, true);
+        Theme.textRight(batch, Theme.Size.BODY, "[ENTER] continue", 880, 58, Theme.GOLD);
+        if ((int) (cutSceneBlink * 2) % 2 == 0) {
+            UiSkin.triangle(batch, Theme.GOLD, 888, 52);
+        }
+        batch.end();
+    }
+
+    private void drawReturnCutSceneFade(float alpha) {
+        shopFade.a = MathUtils.clamp(alpha, 0f, 1f);
+        SpriteBatch batch = game.getBatch();
+        batch.setProjectionMatrix(shopProjection);
+        batch.begin();
+        Theme.rect(batch, shopFade, 0, 0, ForestGame.WORLD_WIDTH, ForestGame.WORLD_HEIGHT);
+        batch.end();
+    }
+
+    @Override
+    protected void drawOverlay(SpriteBatch batch) {
+        if (shopTransition != ShopTransition.FADE_OUT_TO_STALL) {
+            return;
+        }
+        float progress = MathUtils.clamp(shopTransitionTime / SHOP_TRANSITION_SECONDS, 0f, 1f);
+        shopFade.a = progress;
+        Theme.rect(batch, shopFade, 0, 0, ForestGame.WORLD_WIDTH, ForestGame.WORLD_HEIGHT);
+    }
+
+    /** Reveals the stall menu after the fade from the cave scene. */
+    private void drawShopFade() {
+        if (shopTransition != ShopTransition.FADE_IN_TO_SHOP
+                && shopTransition != ShopTransition.FADE_OUT_TO_EXIT_CUTSCENE) {
+            return;
+        }
+        float progress = MathUtils.clamp(shopTransitionTime / SHOP_TRANSITION_SECONDS, 0f, 1f);
+        shopFade.a = shopTransition == ShopTransition.FADE_IN_TO_SHOP ? 1f - progress : progress;
+        SpriteBatch batch = game.getBatch();
+        batch.setProjectionMatrix(shopProjection);
+        batch.begin();
+        Theme.rect(batch, shopFade, 0, 0, ForestGame.WORLD_WIDTH, ForestGame.WORLD_HEIGHT);
+        batch.end();
     }
 
     @Override

@@ -13,6 +13,7 @@ import com.cupids.curseoftheforest.screens.DialogueBox;
 import com.cupids.curseoftheforest.screens.GameOverScreen;
 import com.cupids.curseoftheforest.screens.Letterbox;
 import com.cupids.curseoftheforest.screens.MainMenuScreen;
+import com.cupids.curseoftheforest.screens.TheEndScreen;
 import com.cupids.curseoftheforest.screens.Theme;
 import com.cupids.curseoftheforest.stages.GameStage;
 import com.cupids.curseoftheforest.stages.GubatStage;
@@ -157,8 +158,8 @@ public class ForestGame extends Game {
             startStage(stageIndex + 1);
         } else {
             audio.play("ending");
-            // Stage 5 already played the serenade and the ending (Ang Sagot); the journey is over.
-            toMainMenu();
+            disposeCurrentStage();
+            setScreen(new TheEndScreen(this));
         }
     }
 

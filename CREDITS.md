@@ -16,7 +16,7 @@ The `.ttf` is in `src/assets/fonts/`. The game uses bitmap copies at five sizes 
 
 ## Art
 
-- UI frames, buttons, icons and mockups (`src/assets/images/ui/`, `design/ui-revamp/`): made by the team for this game, with help from Claude.
+- UI frames, buttons, icons and mockups (`src/assets/images/ui/`, `design/ui-revamp/`): made by the team for this game, with help from AI coding assistants.
 - Animated sprites, fog bands and parallax v2 (`src/assets/images/animated/`, `src/assets/images/parallax-v2/`): made by the team in Blender for this game. Notes: `design/blender/MANIFEST.md`.
 - Character sprites, backgrounds and maps: made by the team for this game.
 

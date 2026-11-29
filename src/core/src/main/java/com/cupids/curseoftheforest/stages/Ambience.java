@@ -20,7 +20,7 @@ import java.util.Random;
  * fall and sway, dust floating in the cave, and slow bands of mist. None of it touches the
  * gameplay; it is drawn over the background and slides with the camera so it feels part of the world.
  *
- * <p>Fireflies and leaves use the animated Blender sprites when the stage hands them over with
+ * <p>Fireflies and leaves use the animated sprites when the stage hands them over with
  * {@link #setSprites}; without them (tests, or a missing file) they fall back to shapes drawn in code.
  * Dust is always drawn in code.
  *

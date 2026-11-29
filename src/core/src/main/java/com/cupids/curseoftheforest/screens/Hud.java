@@ -127,7 +127,7 @@ public class Hud {
         // Earlier stages draw their overlays next and expect screen coordinates.
     }
 
-    /** Layout from the UI spec (mockup 01), converted from top-left to LibGDX's bottom-left origin. */
+    /** Layout in window pixels, converted from top-left to LibGDX's bottom-left origin. */
     private void drawTopBand(SpriteBatch batch) {
         float top = ForestGame.WORLD_HEIGHT;
         if (!UiSkin.image(batch, "hud-strip", 0, top - 62, ForestGame.WORLD_WIDTH, 62)) {

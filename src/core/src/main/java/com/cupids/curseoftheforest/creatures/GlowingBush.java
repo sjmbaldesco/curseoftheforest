@@ -152,7 +152,7 @@ public class GlowingBush implements Interactable {
     }
 
     /**
-     * Art hook for the animated Blender bush. Frames are drawn at their own size, standing on the
+     * Art hook for the animated bush. Frames are drawn at their own size, standing on the
      * bush's spot and centred on it. Any of them may be null; the idle frames are required to use this art.
      */
     public void setAnimatedSprites(Animation<TextureRegion> idle, TextureRegion searching, TextureRegion searched) {

@@ -12,8 +12,7 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Shared look for menus, HUD and cutscenes: the UI spec's palette (design/ui-revamp/UI-SPEC.md)
- * and VCR OSD Mono at five sizes. The wooden frames themselves are drawn by {@link UiSkin}.
+ * Shared look for menus, HUD and cutscenes: one colour palette and VCR OSD Mono at five sizes. The wooden frames themselves are drawn by {@link UiSkin}.
  */
 public final class Theme {
     public static final Color NIGHT = Color.valueOf("0B1A12");
@@ -26,7 +25,7 @@ public final class Theme {
     public static final Color WARNING = Color.valueOf("FF8A6B");
     public static final Color SHADE = new Color(0f, 0f, 0f, 0.55f);
 
-    /** Secondary text (descriptions) and dimmed text (owned items), from the UI spec. */
+    /** Secondary text (descriptions) and dimmed text (owned items). */
     public static final Color MUTED = Color.valueOf("B9C7BD");
     public static final Color DIM = Color.valueOf("7E8F84");
     /** Owned / success, and the selected-button text. */
@@ -36,7 +35,7 @@ public final class Theme {
     public static final Color PANEL = Color.valueOf("14241B");
 
     /**
-     * The text sizes in the UI spec, in window pixels. Each is its own VCR OSD Mono bitmap font
+     * The text sizes, in window pixels. Each is its own VCR OSD Mono bitmap font
      * (tools/make_bitmap_font.py) drawn at scale 1, with hard pixel edges.
      */
     public enum Size {
@@ -118,7 +117,7 @@ public final class Theme {
     }
 
     /**
-     * Draws text with the spec's 2 px night shadow down and to the right; (x, y) is the top-left
+     * Draws text with a 2 px night shadow down and to the right; (x, y) is the top-left
      * of the text. The batch must be started.
      */
     public static void text(SpriteBatch batch, Size size, String text, float x, float y, Color color) {
@@ -139,7 +138,7 @@ public final class Theme {
         text(batch, size, text, Math.round(rightX - width(font(size), text)), y, color);
     }
 
-    /** Title text with the spec's 2 px night outline all round. */
+    /** Title text with a 2 px night outline all round. */
     public static void title(SpriteBatch batch, Size size, String text, float centreX, float y, Color color) {
         BitmapFont font = font(size);
         float x = Math.round(centreX - width(font, text) / 2);

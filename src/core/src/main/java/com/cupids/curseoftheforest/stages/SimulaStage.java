@@ -90,7 +90,7 @@ public class SimulaStage extends GameStage {
     }
 
     /**
-     * Lola's lesson in the shared talk box (mockup 01): her portrait and name, the colour being
+     * Lola's lesson in the shared talk box: her portrait and name, the colour being
      * shown with its swatch, then the player's turn with the keys to press.
      */
     @Override

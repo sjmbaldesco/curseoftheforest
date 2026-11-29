@@ -614,7 +614,7 @@ public class PalengkeStage extends GameStage {
         return glow;
     }
 
-    /** Short card text for each item (mockup 08); anything else uses the item's own description. */
+    /** Short card text for each item; anything else uses the item's own description. */
     private static final java.util.Map<String, String> CARD_TEXT = java.util.Map.of(
             Shop.ITAK, "Search bushes 2x faster.",
             Shop.PUNYAL, "Search bushes 1.5x faster.",
@@ -622,7 +622,7 @@ public class PalengkeStage extends GameStage {
             Shop.MALUNGGAY_JUICE, "+25 Courage when used.",
             Shop.KWERDAS, "Serenade bonus.");
 
-    /** Tonyo's stall: a header, five item cards and the key help (layout from mockup 08). */
+    /** Tonyo's stall: a header, five item cards and the key help. */
     private void drawShop() {
         ScreenUtils.clear(Theme.NIGHT);
         SpriteBatch batch = game.getBatch();

@@ -8,7 +8,7 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.cupids.curseoftheforest.ForestGame;
 
-/** Title screen: New Game or Exit (layout from mockup 06). */
+/** Title screen: New Game or Exit. */
 public class MainMenuScreen extends ScreenAdapter {
     static final String CONTROLS = "[A/D] Move  [SPACE] Jump  [E] Interact  [1-5] Choose  [F11] Full screen";
     private final ForestGame game;

@@ -53,7 +53,7 @@ public class MangkukulamStage extends GameStage {
         sceneIndex = retried ? 1 : 0;
         witch = new Mangkukulam(480, 64);
         Texture witchSheet = game.getAssetLoader().loadImage("images/characters/mangkukulam.png");
-        witch.setSpriteSheet(witchSheet, 5);
+        witch.setIdleSpriteSheet(witchSheet, 5);
         witchPortrait = DialogueBox.portraitFrom(witchSheet, 5);
         lastThrows = "";
         lastOutcome = "";

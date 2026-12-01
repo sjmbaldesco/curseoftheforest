@@ -117,8 +117,6 @@ public class ForestGame extends Game {
         String background = Gdx.files.internal(INTRO_BACKGROUND).exists() ? INTRO_BACKGROUND : INTRO_FALLBACK;
         introScene = new CutScene(CutScene.intro(), assetLoader.loadImage(background));
         introScene.setPortrait("Dayo", DialogueBox.portraitFrom(assetLoader.loadImage(DAYO_SHEET), DAYO_FRAMES));
-        introScene.setPortrait("Lola Pacita", DialogueBox.portraitFrom(
-                assetLoader.loadImage("images/lola-pacita.png"), DAYO_FRAMES));
         introScene.setOnFinished(() -> startStage(0));
         setScreen(introScene);
     }

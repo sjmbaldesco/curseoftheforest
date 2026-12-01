@@ -9,7 +9,9 @@ import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.ScreenUtils;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
@@ -137,14 +139,11 @@ public class CutScene extends ScreenAdapter {
         // Background is shared and disposed by AssetLoader.
     }
 
-    /** Draft story text for team review, returned as fresh arrays. */
     public static String[] intro() {
         return new String[] {
-            "Narrator: A curse is withering the Narra Forest and threatening Dayo's home in San Nicolas.",
-            "Dayo: I want to save our home. I also want to see Luningning; her kindness has meant a lot to me.",
-            "Lola Pacita: Only Luningning can lift the curse. Pass the four trials, then offer her a harana. But she chooses whether to accept.",
-            "Dayo: I'll tell her how I feel honestly, and respect her answer.",
-            "Narrator: With his guitar in hand, Dayo begins his journey."
+            "Dayo dreams of a dark forest. In the darkness, he sees a purple moon necklace.",
+            "A whisper: Come...",
+            "Dayo wakes with a start, drenched in sweat. The whisper stays with him."
         };
     }
 
@@ -157,8 +156,17 @@ public class CutScene extends ScreenAdapter {
 
     public static String[] flashbackTwo() {
         return new String[] {
-            "Dayo remembers practicing his song beneath Luningning's window.",
-            "Dayo: Courage is choosing to be honest, even when I am afraid."
+            "Fifteen years ago, Dayo would wander into the Narra Forest by San Nicolas.",
+            "The villagers called it the Golden Forest. Fireflies lit the paths at night.",
+            "There he met Luna. He thought she was another child from the village.",
+            "They became best friends. Luna showed him the creatures that lived in the forest.",
+            "When it was time to go home, they promised to meet again at the mango tree.",
+            "Luna broke open a purple gem, tied it to a cord, and gave Dayo the necklace as a promise.",
+            "The next time Dayo came to the forest, he heard shouting.",
+            "Men with pitchforks and torches ran past him.",
+            "Men: Burn the witch! [Sunugin ang mangkukulam!]",
+            "Flames rose through the trees. Someone in a hood pulled Dayo away.",
+            "His family fled San Nicolas, and he never made it back to the mango tree."
         };
     }
 
@@ -167,23 +175,20 @@ public class CutScene extends ScreenAdapter {
     }
 
     public static String[] serenade(boolean hasGuitarStrings) {
+        List<String> lines = new ArrayList<>();
+        lines.add("Dayo takes out his Lumang Gitara.");
         if (hasGuitarStrings) {
-            return new String[] {
-                "Dayo lifts his guitar and sings the song he practiced.",
-                "Dayo: Luningning, may I court you? Whatever your answer, I will respect it.",
-                "Luningning: Your guitar sounds beautiful, Dayo. I can tell how much you practiced."
-            };
+            lines.add("The Kwerdas ng Gitara ring clear as Dayo strums the new strings.");
         }
-        return new String[] {
-            "Dayo lifts his guitar and sings the song he practiced.",
-            "Dayo: Luningning, may I court you? Whatever your answer, I will respect it."
-        };
+        lines.add("Dayo: Luna, this harana is for you.");
+        lines.add("Dayo begins to sing. Under the moonlight, Luna joins him in a duet.");
+        return lines.toArray(String[]::new);
     }
 
     public static String[] ending() {
         return new String[] {
-            "Luningning: Yes, Dayo. Let us get to know each other.",
-            "The forest grows quiet. Dayo's journey ends with a promise to listen and care."
+            "The fog clears as the curse lifts from the Narra Forest.",
+            "Fireflies return to light the paths until the sun rises over San Nicolas."
         };
     }
 }

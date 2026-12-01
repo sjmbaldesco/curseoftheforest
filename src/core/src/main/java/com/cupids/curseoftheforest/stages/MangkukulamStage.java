@@ -21,11 +21,11 @@ import com.cupids.curseoftheforest.screens.UiSkin;
 
 /** Potion duel against a witch who hides her choice, then the final story scenes. */
 public class MangkukulamStage extends GameStage {
-    private static final int CHALLENGE_SCENE = 4;
     private static final String[] POTION_NAMES = {"Stun", "Damage", "Heal"};
     private static final String[] BEATS = {"beats Damage", "beats Heal", "beats Stun"};
     private Mangkukulam witch;
     private TextureRegion witchPortrait;
+    private TextureRegion dayoPortrait;
     /** Health and potions at the start of the duel, for the "3/4" counters and the round number. */
     private int startHealth;
     private int startPotions;
@@ -37,7 +37,7 @@ public class MangkukulamStage extends GameStage {
     private float duelTime;
     private final java.util.Map<PotionType, Animation<TextureRegion>> bottles = new java.util.EnumMap<>(PotionType.class);
     private CutScene scene;
-    private int sceneIndex;
+    private boolean reunionFinished;
 
     public MangkukulamStage(ForestGame game) {
         super(game, "Stage 5: Ang Tukso ng Mangkukulam", "maps/mangkukulam.tmx");
@@ -45,16 +45,13 @@ public class MangkukulamStage extends GameStage {
 
     @Override
     protected void init() {
-        if (scene != null) scene.dispose();
-        // The flashback plays once; a retry goes straight back to the duel.
-        scene = retried ? null
-                : new CutScene(CutScene.flashbackTwo(), game.getAssetLoader().loadImage("images/backgrounds/flashback-2.png"));
-        if (scene != null) addStoryPortraits(scene);
-        sceneIndex = retried ? 1 : 0;
+        closeScene();
+        reunionFinished = false;
         witch = new Mangkukulam(480, 64);
         Texture witchSheet = game.getAssetLoader().loadImage("images/characters/mangkukulam.png");
         witch.setIdleSpriteSheet(witchSheet, 5);
         witchPortrait = DialogueBox.portraitFrom(witchSheet, 5);
+        dayoPortrait = DialogueBox.portraitFrom(game.getAssetLoader().loadImage("images/dayo.png"), 5);
         lastThrows = "";
         lastOutcome = "";
         startHealth = 0;
@@ -64,10 +61,9 @@ public class MangkukulamStage extends GameStage {
     @Override
     protected void handleInput() {
         if (witch.getDuel() == null && witch.isNear(player)) {
-            showPrompt("E", "Face her", witch.getX() + 32, witch.getY() + 64);
+            showPrompt("E", "Approach the lady", witch.getX() + 32, witch.getY() + 64);
             if (Gdx.input.isKeyJustPressed(Input.Keys.E)) {
-                scene = challengeScene();
-                sceneIndex = CHALLENGE_SCENE;
+                challengeScene();
                 return;
             }
         }
@@ -107,16 +103,16 @@ public class MangkukulamStage extends GameStage {
         duelTime = (duelTime + delta) % 1000f;
         PotionDuel duel = witch.getDuel();
         if (duel == null) return;
-        if (duel.isOver() && !duel.isWon()) {
+        if (!duel.isOver()) {
+            setGoal("Win the potion duel");
+        } else if (!duel.isWon()) {
             failed = true;
-        }
-        showDuel(duel);
-        if (duel.isWon() && reachedExit() && !isFailed() && sceneIndex == 1) {
-            boolean hasGuitarStrings = player.getInventory().has(Shop.KWERDAS);
-            scene = new CutScene(CutScene.serenade(hasGuitarStrings),
-                    game.getAssetLoader().loadImage("images/backgrounds/serenade.png"));
-            addStoryPortraits(scene);
-            sceneIndex = 2;
+        } else if (!isFailed()) {
+            if (!reunionFinished) {
+                necklaceTalk();
+            } else if (reachedExit()) {
+                playSerenade();
+            }
         }
     }
 
@@ -124,45 +120,78 @@ public class MangkukulamStage extends GameStage {
     public void render(float delta) {
         if (scene != null) {
             scene.render(delta);
-            if (scene.isFinished()) {
-                scene.dispose();
-                scene = null;
-                if (sceneIndex == 0) sceneIndex = 1;
-                else if (sceneIndex == CHALLENGE_SCENE) {
-                    sceneIndex = 1;
-                    startDuel();
-                }
-                else if (sceneIndex == 2) {
-                    scene = new CutScene(CutScene.ending(), game.getAssetLoader().loadImage("images/backgrounds/ending.png"));
-                    addStoryPortraits(scene);
-                    sceneIndex = 3;
-                } else {
-                    completed = true;
-                    game.onStageComplete(this);
-                }
-            }
             return;
         }
         super.render(delta);
     }
 
-    private void addStoryPortraits(CutScene cutScene) {
-        cutScene.setPortrait("Dayo", DialogueBox.portraitFrom(
-                game.getAssetLoader().loadImage("images/dayo.png"), 5));
-        cutScene.setPortrait("Luningning", DialogueBox.portraitFrom(
-                game.getAssetLoader().loadImage("images/luningning.png"), 5));
+    private void playScene(String[] lines, String background, Runnable onFinished) {
+        scene = new CutScene(lines, game.getAssetLoader().loadImage("images/backgrounds/" + background + ".png"));
+        scene.setOnFinished(() -> {
+            closeScene();
+            onFinished.run();
+        });
     }
 
-    private CutScene challengeScene() {
-        CutScene cutScene = new CutScene(new String[] {
-                "Dayo: I have to reach Luningning. My home needs her help, and I have something important to tell her.",
-                "Mangkukulam: If you want to go to Luningning, you must defeat me first!",
-                "Dayo: Then I accept your challenge. I won't let fear turn me back."
-        }, game.getAssetLoader().loadImage("images/backgrounds/mangkukulam.png"));
-        cutScene.setPortrait("Dayo", DialogueBox.portraitFrom(
-                game.getAssetLoader().loadImage("images/dayo.png"), 5));
-        cutScene.setPortrait("Mangkukulam", witchPortrait);
-        return cutScene;
+    private void closeScene() {
+        if (scene != null) {
+            scene.dispose();
+            scene = null;
+        }
+    }
+
+    private void challengeScene() {
+        playScene(new String[] {
+                "A mysterious lady approaches Dayo.",
+                "Dayo: You must be the mangkukulam, tell me, why do you curse this place?",
+                "Mysterious Lady: And why would I answer to you? [At bakit naman ako sasagot sa'yo?]",
+                "She laughs and throws a potion before Dayo can answer."
+        }, "mangkukulam", this::startDuel);
+        scene.setPortrait("Dayo", dayoPortrait);
+        scene.setPortrait("Mysterious Lady", witchPortrait);
+    }
+
+    private void necklaceTalk() {
+        toast.show("You won the potion duel.");
+        setGoal("Look at the necklace");
+        dialogue.say("Dayo", dayoPortrait,
+                "You dropped something. A purple moon necklace... the one from my dream.");
+        dialogue.setOnClose(() -> playScene(CutScene.flashbackTwo(), "intro", this::lunaTalk));
+    }
+
+    private void lunaTalk() {
+        setGoal("Talk to Luna");
+        dialogue.say("Dayo", dayoPortrait,
+                "Luna? It was you at the mango tree. What happened to you?");
+        dialogue.setOnClose(() -> {
+            dialogue.say("Luna", witchPortrait,
+                    "They called me a witch and set the forest on fire.",
+                    "I called myself Luningning, the goddess of love and the forest. I wanted people to come here so I could take revenge.");
+            dialogue.setOnClose(this::confrontLuna);
+        });
+    }
+
+    private void confrontLuna() {
+        dialogue.say("Dayo", dayoPortrait,
+                "What they did to you was wrong. Why punish people who had nothing to do with it?");
+        dialogue.setOnClose(() -> {
+            dialogue.say("Luna", witchPortrait,
+                    "I wanted them to feel what I felt. Now I've hurt people who never hurt me.",
+                    "I'm sorry, Dayo. I wish I'd stopped sooner.");
+            dialogue.setOnClose(() -> {
+                reunionFinished = true;
+                setGoal("Walk to the far right to offer Luna a harana");
+            });
+        });
+    }
+
+    private void playSerenade() {
+        boolean hasGuitarStrings = player.getInventory().has(Shop.KWERDAS);
+        playScene(CutScene.serenade(hasGuitarStrings), "serenade",
+                () -> playScene(CutScene.ending(), "ending", () -> {
+                    completed = true;
+                    game.onStageComplete(this);
+                }));
     }
 
     private void startDuel() {
@@ -174,15 +203,6 @@ public class MangkukulamStage extends GameStage {
         }
     }
 
-    /** Sets the goal line while the duel runs and after it ends. */
-    private void showDuel(PotionDuel duel) {
-        if (duel.isOver()) {
-            if (duel.isWon()) setGoal("You won! Walk to the far right exit");
-            return;
-        }
-        setGoal("Win the potion duel");
-    }
-
     /**
      * The duel screen, under the HUD: both health panels, the round, the last
      * round's result and one card per potion kind. Cards for kinds Dayo has run out of are dimmed.
@@ -190,23 +210,20 @@ public class MangkukulamStage extends GameStage {
     @Override
     protected void drawOverlay(SpriteBatch batch) {
         PotionDuel duel = witch.getDuel();
-        if (duel == null || (duel.isOver() && lastThrows.isEmpty())) {
+        if (duel == null || duel.isOver()) {
             return;
         }
         float top = ForestGame.WORLD_HEIGHT;
         int maxHealth = Math.max(startHealth, duel.getPlayerHealth());
         healthPanel(batch, "Dayo", duel.getPlayerHealth(), maxHealth, 16, top - 142, false);
         healthPanel(batch, witch.getName(), duel.getEnemyHealth(), 3, 668, top - 142, true);
-        int round = Math.max(1, startPotions - duel.getPlayerPotions().size() + (duel.isOver() ? 0 : 1));
+        int round = Math.max(1, startPotions - duel.getPlayerPotions().size() + 1);
         UiSkin.frame(batch, UiSkin.Frame.TOAST, 394, top - 112, 172, 32);
         Theme.textCentred(batch, Theme.Size.TALK, "Round " + round, 480, top - 86, Theme.GOLD);
         if (!lastThrows.isEmpty()) {
             UiSkin.frame(batch, UiSkin.Frame.PANEL, 244, top - 214, 472, 58);
             Theme.textCentred(batch, Theme.Size.BODY, lastThrows, 480, top - 168, Theme.PAPER);
             Theme.textCentred(batch, Theme.Size.BODY, lastOutcome, 480, top - 192, lastOutcomeBad ? Theme.WARNING : Theme.GOLD);
-        }
-        if (duel.isOver()) {
-            return;
         }
         for (int i = 0; i < PotionType.values().length; i++) {
             PotionType type = PotionType.values()[i];
@@ -263,7 +280,7 @@ public class MangkukulamStage extends GameStage {
 
     @Override
     public void dispose() {
-        if (scene != null) { scene.dispose(); scene = null; }
+        closeScene();
         super.dispose();
     }
 }

@@ -69,7 +69,7 @@ public class TulayStage extends GameStage {
         }
         nuno = new Nuno(320, 64);
         Texture nunoSheet = game.getAssetLoader().loadImage("images/characters/nuno.png");
-        nuno.setSpriteSheet(nunoSheet, 5);
+        nuno.setIdleSpriteSheet(nunoSheet, 5);
         nunoPortrait = DialogueBox.portraitFrom(nunoSheet, 5);
         askedQuestion = "";
         vision.stop();

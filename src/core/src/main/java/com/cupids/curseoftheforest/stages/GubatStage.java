@@ -80,7 +80,7 @@ public class GubatStage extends GameStage {
         }
         tikbalang = new Tikbalang(spot.x, spot.y, timer);
         Texture tikbalangSheet = game.getAssetLoader().loadImage("images/tikbalang.png");
-        tikbalang.setSpriteSheet(tikbalangSheet, 5);
+        tikbalang.setIdleSpriteSheet(tikbalangSheet, 5);
         tikbalangPortrait = DialogueBox.portraitFrom(tikbalangSheet, 5);
         dayoPortrait = DialogueBox.portraitFrom(
                 game.getAssetLoader().loadImage("images/dayo.png"), 5);

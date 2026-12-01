@@ -123,7 +123,7 @@ public class PalengkeStage extends GameStage {
         }
         tonyo = new DuwendeTonyo(stall.x, stall.y);
         tonyoSheet = game.getAssetLoader().loadImage("images/duwende-tonyo.png");
-        tonyo.setSpriteSheet(tonyoSheet, 5);
+        tonyo.setIdleSpriteSheet(tonyoSheet, 5);
         tonyoPortrait = DialogueBox.portraitFrom(tonyoSheet, 5);
         dayoSheet = game.getAssetLoader().loadImage("images/dayo.png");
         dayoPortrait = DialogueBox.portraitFrom(dayoSheet, 5);

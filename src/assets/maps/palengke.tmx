@@ -6,8 +6,8 @@
  <tileset firstgid="3" name="cave-stone" tilewidth="32" tileheight="32" tilecount="12" columns="3">
   <image source="cave-stone.png" width="96" height="128"/>
  </tileset>
- <imagelayer id="6" name="cave entrance" offsetx="1152" offsety="128">
-  <image source="cave-entrance.png" width="160" height="352"/>
+ <imagelayer id="6" name="cave entrance" offsetx="1216" offsety="128">
+  <image source="cave-entrance.png" width="128" height="352"/>
  </imagelayer>
  <layer id="1" name="solid" width="112" height="17">
   <data encoding="csv">

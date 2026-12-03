@@ -21,7 +21,7 @@
 
 ---
 
-Dayo wants to court Luningning, but the road to her house runs through a forest ruled by creatures from Philippine folklore. Across five stages he must keep his Courage and Sanity up, collect coins, buy items from Duwende Tonyo, and beat a different mini-game in each stage.
+Dayo keeps dreaming of a purple moon necklace and a voice that whispers *"Come..."*. The trail leads him into the cursed Narra Forest of San Nicolas, ruled by creatures from Philippine folklore. Across five stages he must keep his Courage and Sanity up, collect coins, buy items from Duwende Tonyo, and beat a different mini-game in each stage, until he faces the Mangkukulam at the heart of the curse and learns that a harana, not a fight, is what can lift it.
 
 > [!NOTE]
 > **Status: feature-complete (Nov 23, 2026).** The full journey plays from the main menu through the introduction, all five stages with their mini-games, the serenade and the ending, then back to the menu. Final art and UI polish are in progress.

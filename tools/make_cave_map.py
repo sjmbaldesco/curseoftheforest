@@ -1,6 +1,7 @@
 """Generates src/assets/maps/palengke.tmx: forest-edge parkour, Tonyo's stall, then the Wakwak Cave."""
 import sys
 W, H, T = 112, 17, 32
+CAVE_START = 40
 g = [[0] * W for _ in range(H)]
 
 def fill(x0, x1, y0, y1, t=1):
@@ -22,7 +23,7 @@ fill(15, 15, 12, 12)      # stepping stone over the 3-wide pit
 fill(28, 30, 12, 12)      # small ledge
 
 # ---- Zone B: the cave (x 40..111). Ceiling rows 0..6, floor rows 15..16.
-fill(40, W - 1, 0, 6)
+fill(CAVE_START, W - 1, 0, 6)
 for sx in (46, 47, 58, 66, 67, 80, 92, 93, 104):   # stalactites hanging to row 7
     g[7][sx] = 1
 for a, b in [(50, 51), (75, 76), (96, 97)]:        # cave pits
@@ -55,29 +56,48 @@ roosts = [(52, 8), (66, 8), (82, 8), (98, 8)]   # Wakwak start points, just unde
 markers = {
     'spawn': (64, 448, 32, 32),
     'tonyo': (35 * T, 13 * T, 64, 64),
-    'cave': (40 * T, 7 * T, 32, 8 * T),
+    'cave': (CAVE_START * T, 7 * T, 32, 8 * T),
     'exit': (109 * T, 12 * T, 32, 96),
 }
 
 out = []
 oid = 1
 out.append('<?xml version="1.0" encoding="UTF-8"?>')
-out.append(f'<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="{W}" height="{H}" tilewidth="32" tileheight="32" infinite="0" nextlayerid="6" nextobjectid="NEXT">')
+out.append(f'<map version="1.10" tiledversion="1.11.0" orientation="orthogonal" renderorder="right-down" width="{W}" height="{H}" tilewidth="32" tileheight="32" infinite="0" nextlayerid="7" nextobjectid="NEXT">')
 out.append(' <tileset firstgid="1" name="tiles" tilewidth="32" tileheight="32" tilecount="2" columns="2">')
 out.append('  <image source="tiles.png" width="64" height="32"/>')
 out.append(' </tileset>')
+out.append(' <tileset firstgid="3" name="cave-stone" tilewidth="32" tileheight="32" tilecount="12" columns="3">')
+out.append('  <image source="cave-stone.png" width="96" height="128"/>')
+out.append(' </tileset>')
+out.append(f' <imagelayer id="6" name="cave entrance" offsetx="{(CAVE_START - 4) * T}" offsety="{4 * T}">')
+out.append('  <image source="cave-entrance.png" width="160" height="352"/>')
+out.append(' </imagelayer>')
 out.append(f' <layer id="1" name="solid" width="{W}" height="{H}">')
 out.append('  <data encoding="csv">')
+
+
+def tile_at(x, y):
+    if not g[y][x]:
+        return 0
+    open_above = y == 0 or not g[y - 1][x]
+    if x < CAVE_START:
+        return 2 if open_above else 1
+
+    # The atlas rows are rock body, walking surfaces, ceiling edges, and hanging rock.
+    variant = (x * 17 + y * 11 + x // 4) % 3
+    if y == 7 and x != W - 1:
+        return 12 + variant
+    if y == 6:
+        return 9 + variant
+    if y > 7 and open_above:
+        return 6 + variant
+    return 3 + variant
+
+
 rows = []
 for y in range(H):
-    # a solid tile with open air above it is drawn as grass (tile 2), others as earth (tile 1)
-    r = []
-    for x in range(W):
-        t = g[y][x]
-        if t and (y == 0 or not g[y - 1][x]) and not (40 <= x and y <= 7):
-            t = 2
-        r.append(str(t))
-    rows.append(','.join(r))
+    rows.append(','.join(str(tile_at(x, y)) for x in range(W)))
 out.append(',\n'.join(rows))
 out.append('  </data>')
 out.append(' </layer>')

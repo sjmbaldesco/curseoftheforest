@@ -54,6 +54,8 @@ Every `.tmx` in `src/assets/maps/` has 32 px tiles and:
 
 Stage-specific object layers are read with `TileMap.getObjects(layer)` (Stage 2: `torches`, `wakwak`; Stage 3: `bushes`). If a stage needs a new layer, list it here and in `README.md`.
 
+Stage 2 also has a decorative `cave entrance` image layer.
+
 ## Who does what (from Nov 29, 2026)
 
 | Member | Area |

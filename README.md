@@ -113,7 +113,7 @@ Tiled maps must have:
 - an object layer `coins` (rectangles);
 - an object layer `markers` with rectangles named `spawn` and `exit`.
 
-A stage may add its own named markers and object layers. Stage 2 (`palengke.tmx`) adds `tonyo` and `cave` markers, `torches` and `wakwak` (roost) layers, and a decorative `cave entrance` image layer. Stage 3 (`gubat.tmx`) adds a `tikbalang` marker and a `bushes` layer. Image layers are decorative only. See `src/assets/maps/test.tmx`.
+A stage may add its own named markers and object layers. Stage 2 (`palengke.tmx`) adds `tonyo` and `cave` markers and `torches` and `wakwak` (roost) layers. Stage 3 (`gubat.tmx`) adds a `tikbalang` marker and a `bushes` layer. Image layers are decorative only. See `src/assets/maps/test.tmx`.
 
 ## Team members and roles
 

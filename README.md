@@ -182,6 +182,8 @@ A stage may add its own named markers and object layers. Stage 2 (`palengke.tmx`
 | 🛒 **Johndel M. Cuentas** | [@jdvoid](https://github.com/jdvoid) | Item hierarchy, Inventory, Shop, InsufficientCoinsException, item effects, Stage 1–2 creatures and mini-game logic. |
 | 🎨 **Phebe A. De Galicia** | [@phiiibibii](https://github.com/phiiibibii) | Creature base, Stages 4–5 (Nuno, Riddle, Mangkukulam, PotionDuel), cutscenes and dialogue, HUD, AssetLoader, pixel art, input validation checks, UML, tests, README, presentation. |
 
+👩‍🏫 **Instructor:** Ms. Fatime Marie Agdon ([@morepancakestacks](https://github.com/morepancakestacks)), OOP 101, CS-2103
+
 ## 🧩 OOP concepts demonstrated
 
 <p align="center">
